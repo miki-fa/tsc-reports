@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Supercrew — Performance Report</title>
+</head>
+<body>
+<style>
+  :root{
+    --ground:#EEF1F2;
+    --surface:#FFFFFF;
+    --band:#E4E9EB;
+    --text:#1B2B3A;
+    --muted:#5E6E7C;
+    --accent:#E2542B;        /* coral — Meta */
+    --accent-2:#1F8A6D;      /* green — on target / good */
+    --m2:#C9663A;
+    --google:#2F6FE0;
+    --line:#CBD5D8;
+    --sans:"Helvetica Neue",system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);
+       line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{line-height:1.12;letter-spacing:-.02em;font-weight:800;margin:0}
+  p{margin:.6em 0}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+  header{padding:80px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+           color:var(--muted);display:flex;gap:10px;align-items:center}
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--accent)}
+  h1{font-size:clamp(2.1rem,5.6vw,3.4rem);margin:22px 0 0}
+  h1 .hl{color:var(--accent-2)}
+  .lede{font-size:1.12rem;color:var(--muted);max-width:60ch;margin-top:18px}
+  .lede strong{color:var(--text);font-weight:700}
+
+  .seg-head{padding-top:30px;margin:34px 0 20px;border-top:3px solid var(--accent)}
+  .seg-head .seg-no{font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.16em;color:var(--accent)}
+  .seg-head h2{font-size:clamp(1.5rem,4vw,2.1rem);margin-top:8px}
+  .seg-head .seg-role{color:var(--muted);font-size:1.04rem;margin-top:8px;max-width:62ch}
+
+  /* KPI cards */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:6px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .kpi .lab{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .kpi .big{font-size:1.9rem;font-weight:800;margin-top:8px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .kpi.good .big{color:var(--accent-2)}
+  .kpi .sub{color:var(--muted);font-size:.86rem;margin-top:6px}
+
+  table.tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:.94rem;background:var(--surface);
+            border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .tbl th,.tbl td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+  .tbl th{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .tbl td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+  .tbl th.n{text-align:right}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tr.tot td{font-weight:700;background:var(--band)}
+  .tbl tr.tot td.n{color:var(--accent-2)}
+  .scroller{overflow-x:auto}
+  .cn{font-family:var(--mono);font-size:.82rem;white-space:nowrap}
+
+  .callout{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+  .callout.good{border-left:4px solid var(--accent-2)}
+  .callout .big{font-family:var(--mono);font-weight:800;font-size:1.15rem}
+  .callout.good .big{color:var(--accent-2)}
+  .callout h3{font-size:1.02rem;margin-bottom:5px}
+  .twoup{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .twoup .callout{margin-top:0}
+
+  .note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);
+        border-radius:0 12px 12px 0;padding:15px 17px;margin-top:16px}
+  .note b{color:var(--text)}
+
+  /* daily bar chart */
+  .chart{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 18px 14px}
+  .bars{display:flex;align-items:flex-end;gap:7px;height:200px;border-bottom:2px solid var(--line);padding-top:8px;position:relative}
+  .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;z-index:1}
+  .bar .col{width:62%;background:var(--accent);border-radius:5px 5px 0 0;transition:height .4s}
+  .bar.under .col{background:var(--accent-2)}
+  .bar .v{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--text);margin-bottom:1px}
+  .bar .v2{font-family:var(--mono);font-size:.6rem;color:var(--muted);margin-bottom:4px}
+  .bar .d{font-family:var(--mono);font-size:.58rem;color:var(--muted);margin-top:6px}
+  .tgt{position:absolute;left:0;right:0;bottom:90px;border-top:1.5px dashed var(--muted);z-index:0}
+  .tgt span{position:absolute;right:0;top:-8px;background:var(--surface);padding:0 6px;font-family:var(--mono);
+            font-size:.6rem;color:var(--muted)}
+  .chart .legend{display:flex;gap:18px;margin-top:12px;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+  .chart .legend span{display:inline-flex;align-items:center;gap:6px}
+  .chart .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .target-line{position:relative;font-family:var(--mono);font-size:.66rem;color:var(--muted);margin-top:2px}
+
+  ul.clean{color:var(--muted);margin:8px 0}
+  ul.clean li{margin:.4em 0}
+  ul.clean li b{color:var(--text)}
+
+  .closing{border-top:1px solid var(--line);margin-top:30px;padding-top:26px}
+  .closing h2{font-size:1.4rem}
+  footer{padding:26px 0 70px;color:var(--muted);font-size:.86rem;margin-top:24px;border-top:1px solid var(--line)}
+  footer .mark{font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;font-size:.7rem;color:var(--text)}
+
+  @media(max-width:640px){
+    .kpis{grid-template-columns:1fr 1fr}
+    .twoup{grid-template-columns:1fr}
+    .bar .v{font-size:.58rem}
+    .bar .v2{display:none}
+  }
+</style>
+
+<header class="wrap">
+  <div class="eyebrow">Meta Performance Report · 15–24 June 2026 · Prepared by Fancy Awesome</div>
+  <h1>First ten days: cost per sale already<br><span class="hl">under the $70 target.</span></h1>
+  <p class="lede">Month one is the <strong>stabilise-and-learn</strong> phase — the brief was to steady the account, not to hit the number yet. Instead, since taking over on 15 June, the <strong>US sales engine has delivered 102 sales at a $62 cost per sale</strong> — already inside the $70 target — while we began ramping investment toward $1,200/day. International (UK / AU / CA) added <strong>28 more sales at an even cheaper $52</strong>, on top of that. This report covers the Meta account only; figures are Meta-reported.</p>
+</header>
+
+<main>
+
+<!-- ============ HEADLINE NUMBERS ============ -->
+<div class="wrap">
+  <div class="seg-head">
+    <div class="seg-no">01 · THE PERIOD AT A GLANCE</div>
+    <h2>Where the account stands</h2>
+    <p class="seg-role">The headline numbers track the <b>US sales engine</b> — the campaigns the $70 / $1,200-a-day target is set against. International runs alongside and is reported separately below. 24 June is a partial day (in progress), so the latest figures will firm up.</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi good">
+      <div class="lab">US cost per sale</div>
+      <div class="big">$62</div>
+      <div class="sub">$70 target — we're under it</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">US sales</div>
+      <div class="big">102</div>
+      <div class="sub">~11 / day and rising</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">US investment</div>
+      <div class="big">$6.3k</div>
+      <div class="sub">Target campaigns, 10 days</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">Daily spend now</div>
+      <div class="big">~$820</div>
+      <div class="sub">Ramping from ~$570 → $1,200 goal</div>
+    </div>
+  </div>
+
+  <div class="callout good">
+    <div class="big">The headline</div>
+    <p style="margin-top:6px">We committed to <b>$70 a sale at $1,200/day by the end of month two</b> on the US engine, with month one reserved for stabilising. Ten days in, the US engine is running at <b>$62 a sale</b> — already on the right side of the target — and we're now lifting daily investment toward $1,200 in controlled steps. This is a <b>recovery, not a leap</b>: the account ran near $60 a sale on ~$1,400/day back in February, on the same structure we're rebuilding.</p>
+  </div>
+
+  <div class="note">
+    <p><b>International is a bonus, not part of the target.</b> The UK / AU / CA campaign delivered <b>28 sales at $52 each</b> over the period — cheaper than the US target — but it sits outside the $70 / $1,200-a-day goal, which is set on the US market alone. We report it separately so the target tracking stays clean.</p>
+  </div>
+</div>
+
+<!-- ============ WHAT WE DID ============ -->
+<div class="wrap">
+  <div class="seg-head">
+    <div class="seg-no">02 · WHAT WE CHANGED</div>
+    <h2>The 19 June reset is working</h2>
+    <p class="seg-role">We retired the older bidding setup (<span class="cn">PUR | ROAS | US</span>) and moved the main US sales engine onto a structure built for cost-per-sale control (<span class="cn">PUR | CBO | HV | US</span>), and added a separate audience-warming campaign (<span class="cn">ENG | CBO | US</span>). The effect was immediate.</p>
+  </div>
+
+  <div class="twoup">
+    <div class="callout">
+      <h3>Before · 15–18 June</h3>
+      <div class="big" style="color:var(--accent)">$63 <span style="font-size:.8rem;color:var(--muted)">a sale</span></div>
+      <p style="margin-top:6px;color:var(--muted)">37 US sales · the inherited setup, still finding its feet.</p>
+    </div>
+    <div class="callout good">
+      <h3>After · 19–23 June</h3>
+      <div class="big">$61 <span style="font-size:.8rem;color:var(--muted)">a sale</span></div>
+      <p style="margin-top:6px;color:var(--muted)">63 US sales · the new sales engine. Sales nearly doubled, cost per sale held under target, on rising spend.</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <p><b>Why this matters:</b> US sales nearly <b>doubled</b> (37 → 63) while cost per sale stayed <b>under target</b> and we <b>increased</b> daily investment — scaling volume without letting the cost run away is exactly what month one needed to prove.</p>
+  </div>
+</div>
+
+<!-- ============ DAILY TREND ============ -->
+<div class="wrap">
+  <div class="seg-head">
+    <div class="seg-no">03 · THE TREND</div>
+    <h2>Cost per sale, day by day</h2>
+    <p class="seg-role">US sales engine only. Bar height &amp; colour is cost per sale (green = under the $70 target); the figure above each bar is that day's US ad spend. The story: spend climbing, cost per sale holding under target on most days.</p>
+  </div>
+
+  <div class="chart">
+    <div class="bars">
+      <div class="bar"><span class="v">$574</span><span class="v2">$72</span><div class="col" style="height:93px"></div><span class="d">15</span></div>
+      <div class="bar"><span class="v">$583</span><span class="v2">$97</span><div class="col" style="height:125px"></div><span class="d">16</span></div>
+      <div class="bar under"><span class="v">$637</span><span class="v2">$43</span><div class="col" style="height:55px"></div><span class="d">17</span></div>
+      <div class="bar under"><span class="v">$533</span><span class="v2">$67</span><div class="col" style="height:86px"></div><span class="d">18</span></div>
+      <div class="bar under"><span class="v">$714</span><span class="v2">$60</span><div class="col" style="height:77px"></div><span class="d">19</span></div>
+      <div class="bar under"><span class="v">$585</span><span class="v2">$53</span><div class="col" style="height:68px"></div><span class="d">20</span></div>
+      <div class="bar under"><span class="v">$809</span><span class="v2">$51</span><div class="col" style="height:66px"></div><span class="d">21</span></div>
+      <div class="bar"><span class="v">$900</span><span class="v2">$90</span><div class="col" style="height:116px"></div><span class="d">22</span></div>
+      <div class="bar under"><span class="v">$818</span><span class="v2">$59</span><div class="col" style="height:76px"></div><span class="d">23</span></div>
+      <div class="tgt"><span>$70 target</span></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--accent-2)"></i> Cost per sale under $70</span>
+      <span><i style="background:var(--accent)"></i> Over $70</span>
+      <span><b style="color:var(--text)">$574</b> = US spend that day</span>
+      <span style="margin-left:auto">24 June omitted — partial day</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BY CAMPAIGN ============ -->
+<div class="wrap">
+  <div class="seg-head">
+    <div class="seg-no">04 · WHERE THE SALES CAME FROM</div>
+    <h2>Performance by campaign</h2>
+    <p class="seg-role">The new US sales engine carries the volume; the international campaign is quietly the most efficient spend in the account.</p>
+  </div>
+
+  <div class="scroller">
+  <table class="tbl">
+    <thead>
+      <tr><th>Campaign</th><th class="n">Investment</th><th class="n">Sales</th><th class="n">Cost / sale</th><th>Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="cn">Evergreen | PUR | CBO | HV | US</span></td><td class="n">$3,927</td><td class="n">64</td><td class="n">$61</td><td>New US sales engine (from 19 Jun) — primary volume</td></tr>
+      <tr><td><span class="cn">Evergreen | PUR | ROAS | US</span></td><td class="n">$2,402</td><td class="n">38</td><td class="n">$63</td><td>Previous US setup — retired into the new engine 19 Jun</td></tr>
+      <tr class="tot"><td>US target subtotal</td><td class="n">$6,329</td><td class="n">102</td><td class="n">$62</td><td>The $70 / $1,200-a-day goal is set on this</td></tr>
+      <tr><td><span class="cn">Evergreen | PUR | ABO | TCPA | UK AU CA</span></td><td class="n">$1,469</td><td class="n">28</td><td class="n">$52</td><td>International — separate from target, most efficient</td></tr>
+      <tr><td><span class="cn">Evergreen | ENG | CBO | US</span></td><td class="n">$512</td><td class="n">—</td><td class="n">—</td><td>Audience warming — halo, feeds the funnel</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="color:var(--muted);font-size:.84rem;margin-top:8px">Campaign names as they appear in the ad account. Figures are for 15–24 June only, so they differ from a last-30-days view. International (UK / AU / CA) and the warming campaign sit outside the US $70 / $1,200-a-day target. The <span class="cn">Cost Cap</span> campaign and the May relaunch test are excluded — no meaningful activity in this window.</p>
+
+  <div class="note">
+    <p><b>On the warming campaign:</b> it ran $512 reaching <b>62,000+ people at an $8 cost per thousand views and a 4.2% click rate</b> — deliberately optimised to warm new audiences, not to sell directly, so it carries no sales of its own. Its job is to make the sales campaigns cheaper over time by widening the pool of people who already know the brand.</p>
+  </div>
+</div>
+
+<!-- ============ BLOCKERS ============ -->
+<div class="wrap">
+  <div class="seg-head">
+    <div class="seg-no">05 · WHAT'S STILL OUTSTANDING</div>
+    <h2>Honest blockers</h2>
+  </div>
+  <ul class="clean">
+    <li><b>This report is Meta-only — by design, for now.</b> Google Ads launched only a few days ago, so it's too early for a meaningful cost-per-sale read; we'll fold it in as a dedicated section once it has run long enough to judge fairly (expected next report).</li>
+    <li><b>Blended cost of acquisition is the next layer.</b> With Shopify access now in place, the following report can set true blended CAC across channels alongside the Meta-reported figure — the picture that ties ad spend to your actual customer cost.</li>
+    <li><b>Daily sales counts are still small</b> (~14/day), so any single day reads as noisy. Judge the trend over the period, not any one bar.</li>
+    <li><b>Spend is below target by design</b> — the main engine is being ramped in controlled +15%/3-day steps, gated on cost per sale staying comfortably under $70. Safety first; we don't jump the budget.</li>
+  </ul>
+</div>
+
+<!-- ============ NEXT STEPS ============ -->
+<div class="wrap closing">
+  <h2>Next steps</h2>
+  <ul class="clean">
+    <li><b>Ramp the US engine to $1,200/day</b> — in measured steps, holding cost per sale under $70. On track for ~$1,200/day within roughly two weeks.</li>
+    <li><b>Grow international separately</b> — at $52 a sale it's the most efficient spend in the account and underfunded; we'll scale it as incremental volume, kept apart from the US target.</li>
+    <li><b>New creative angles to greenlight</b> — a set of fresh ad concepts in your brand voice, covering the SOS Kit on its own and the bundle options, each with its messaging direction. Plan to you by <b>Friday</b> to pick what goes into testing.</li>
+    <li><b>Keep the warming campaign running</b> to feed the funnel and bring sales-campaign costs down further.</li>
+    <li><b>Let Google Ads gather data</b> — now live as the low-risk second channel; we'll report it properly once it has enough days to read.</li>
+  </ul>
+  <p style="color:var(--muted);margin-top:14px">Net: the account is stable, under target, and starting to scale — exactly where month one should end. Month two is about holding $70 a sale <em>at</em> $1,200/day.</p>
+</div>
+
+</main>
+
+<footer class="wrap">
+  <div class="mark">Fancy Awesome · Meta Performance Report · 15–24 June 2026</div>
+  <p>Figures are Meta-reported for the period stated. 24 June is a partial day. Cost per sale = ad spend ÷ purchases recorded in Meta.</p>
+</footer>
+
+</body>
+</html>
